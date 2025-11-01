@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<!-- saved from url=(0089)file:///C:/Users/santo/curseforge/minecraft/Instances/HardcoreButHarder/config/index.html -->
+<html lang="pt-BR" style="--current-brightness: 0.67; --current-contrast: 0.88; --current-sky-gradient-percent: 59%;"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva - Chacára Rosário</title>
+    
+    <style>
+        /* ========================================================================= */
+        /* ESTILOS CSS: VARIÁVEIS E RESET (Completos)         */
+        /* ========================================================================= */
+        :root {
+            /* Cores e Transparência Sutil */
+            --form-bg-color: rgba(255, 255, 255, 0.05);
+            --form-focus-bg-color: rgba(255, 255, 255, 0.2);
+            --input-bg-color: rgba(0, 0, 0, 0.4); 
+            --loading-bg-color: #0d47a1; /* Azul Escuro */
+            --verde-resultado: #2e7d32; /* Verde Escuro */
+            --transition-speed: 0.4s;
+            --rose-color-primary: #ff1493;
+            --rose-color-secondary: #ff69b4;
+
+            /* Cores da Paisagem CSS */
+            --sky-dark-color: #0b0f20;
+            --sky-light-color: #81d4fa;
+            --mountain-color-dark: #2e7d32; 
+            --mountain-color-light: #4caf50; 
+
+            /* Variáveis Dinâmicas (Controladas por JavaScript) */
+            --current-brightness: 0.2; 
+            --current-contrast: 0.8;
+            --current-sky-gradient-percent: 0%; 
+        }
+
+        /* Reset Básico */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Estilo do Corpo: Fundo Dinâmico (FORÇA A CENTRALIZAÇÃO) */
+        body {
+            display: flex;
+            justify-content: center; /* CENTRALIZA O CONTEÚDO HORIZONTALMENTE */
+            align-items: center; /* CENTRALIZA O CONTEÚDO VERTICALMENTE */
+            min-height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(to top, var(--mountain-color-light) 0%, 
+                        color-mix(in srgb, var(--sky-dark-color) calc(100% - var(--current-sky-gradient-percent)), var(--sky-light-color) var(--current-sky-gradient-percent)) 70%);
+            transition: background 0.5s ease;
+            color: #fff;
+        }
+        
+        /* Transições suaves para os elementos de fundo */
+        .background-container, #sun { transition: opacity 0.2s ease; } 
+
+        /* ========================================================================= */
+        /* ESTILOS DE PAISAGEM E ANIMAÇÕES (COMPLETOS)        */
+        /* ========================================================================= */
+        .background-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            filter: brightness(calc(var(--current-brightness) * 100%)) contrast(calc(var(--current-contrast) * 100%));
+            transform: scale(1.0); transition: filter var(--transition-speed) ease, transform var(--transition-speed) ease;
+        }
+        .background-container::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--mountain-color-dark); clip-path: polygon(0 100%, 0 65%, 25% 75%, 50% 60%, 75% 70%, 100% 65%, 100% 100%); }
+        .background-container::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--mountain-color-light); clip-path: polygon(0 100%, 0 50%, 20% 60%, 40% 55%, 60% 70%, 80% 65%, 100% 75%, 100% 100%); }
+
+        #sun { position: fixed; width: 80px; height: 80px; background: linear-gradient(45deg, #ffeb3b, #ffc107); border-radius: 50%; cursor: grab; box-shadow: 0 0 30px #ffeb3b, 0 0 60px rgba(255, 193, 7, 0.7); z-index: 10; left: 50%; top: 20%; transform: translate(-50%, -50%); }
+
+        .title-chacara { position: absolute; top: 20px; right: 20px; text-align: right; line-height: 1.1; pointer-events: none; user-select: none; text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5); }
+        .title-chacara .chacara { color: #ffd700; font-size: 1.6em; font-weight: bold; display: block; }
+        .title-chacara .rosario { color: #fff; font-size: 0.9em; display: block; }
+        .rose-o { position: relative; display: inline-block; width: 0.8em; height: 0.8em; vertical-align: middle; margin-left: 2px; margin-right: -2px; transform: translateY(-0.1em); }
+        .rose-o::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 30% 30%, var(--rose-color-secondary) 10%, var(--rose-color-primary) 40%, transparent 70%), radial-gradient(circle at 70% 30%, var(--rose-color-secondary) 10%, var(--rose-color-primary) 40%, transparent 70%), radial-gradient(circle at 50% 70%, var(--rose-color-secondary) 10%, var(--rose-color-primary) 40%, transparent 70%), radial-gradient(circle at 50% 50%, #fffacd 15%, transparent 20%); transform: rotate(45deg); filter: brightness(var(--current-brightness)); transition: filter 0.5s ease; }
+        .rose-o::after { content: ''; position: absolute; bottom: -0.1em; left: -0.2em; width: 0.5em; height: 0.3em; background: #228b22; border-radius: 0 50% 50% 50%; transform: rotate(-30deg); z-index: -1; filter: brightness(var(--current-brightness)); transition: filter 0.5s ease; }
+        
+        .falling-leaf { position: fixed; width: 15px; height: 15px; background: linear-gradient(45deg, #a0d87a, #5cb85c); border-radius: 50% 0 50% 0; opacity: 0; pointer-events: none; z-index: 100; animation: fall 0.5s ease-out forwards; filter: brightness(var(--current-brightness)); }
+        @keyframes fall { 0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; } 50% { opacity: 0.8; transform: translate(var(--leaf-x-offset), var(--leaf-y-offset)) rotate(var(--leaf-rotate)) scale(0.8); } 100% { transform: translate(var(--leaf-x-offset), calc(var(--leaf-y-offset) + 50px)) rotate(var(--leaf-rotate)) scale(0.5); opacity: 0; } }
+
+        /* ========================================================================= */
+        /* ESTILOS DE FORMLÁRIOS E BOTÕES (COMPLETOS)         */
+        /* ========================================================================= */
+        
+        /* Contêiner Geral (Login) */
+        .login-container { 
+            position: relative; padding: 40px; border-radius: 25px; backdrop-filter: blur(8px); text-align: center; 
+            width: 90%; max-width: 400px; 
+            transition: opacity var(--transition-speed) ease, visibility var(--transition-speed) ease, transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease; 
+            background: var(--form-bg-color); z-index: 20; opacity: 1; visibility: visible;
+        }
+
+        /* Estilo unificado para inputs e textarea */
+        .login-form input[type="text"], 
+        .form-fields input[type="date"], 
+        .form-fields input[type="time"],
+        #whatsapp-message { 
+            width: 100%; padding: 15px 20px; margin-bottom: 20px; border: none; border-radius: 25px; 
+            background-color: var(--input-bg-color); color: #fff; font-size: 16px; outline: none;
+            transition: background-color var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6); color-scheme: dark; 
+            resize: none; 
+        }
+        
+        /* Estilo para Botões (Login e Finalizar) */
+        .login-form button, #finalizar-button { 
+            background-color: #0d47a1; color: white; border-radius: 25px; font-weight: bold; 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); 
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease; 
+            width: 100%; padding: 15px; font-size: 18px; cursor: pointer; border: none;
+        }
+        .login-form button:hover, #finalizar-button:hover:not(.ready) { 
+            background-color: #1565c0; 
+        }
+        #error-message { 
+            color: #ff5252; margin-bottom: 15px; font-weight: bold; display: none; 
+        }
+
+        /* ------------------- TELA DE CARREGAMENTO (RESTURADO) ------------------- */
+        #loading-screen { 
+            position: fixed; top: 50%; left: 50%; width: 100px; height: 50px; background-color: var(--loading-bg-color); 
+            border-radius: 25px; display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            color: white; opacity: 0; visibility: hidden; transform: translate(-50%, -50%); 
+            transition: all 0.2s ease; z-index: 50; overflow: hidden; 
+        }
+        #loading-screen.visible { 
+            opacity: 1; visibility: visible; width: 100vw; height: 100vh; border-radius: 0; transition: all 0.2s ease; 
+        }
+        .loading-content { opacity: 0; transition: opacity 0.5s ease 0.3s; }
+        .gear { width: 50px; height: 50px; border: 5px solid #fff; border-radius: 50%; border-top-color: transparent; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ------------------- TELA DE RESERVA (LAYOUT FIXO E CENTRALIZADO) ------------------- */
+        #reservation-form {
+            position: relative; 
+            background: var(--form-bg-color); 
+            padding: 40px; 
+            border-radius: 25px;
+            backdrop-filter: blur(8px); 
+            box-shadow: 0 8px 60px rgba(0, 0, 0, 0.4); 
+            text-align: center; 
+            width: 90%; 
+            max-width: 900px; /* Largura máxima para garantir a centralização */
+            display: none; 
+            opacity: 0; 
+            z-index: 20;
+            margin: 20px auto; /* CENTRALIZAÇÃO HORIZONTAL FORÇADA */
+        }
+
+        /* Layout de colunas: CAMPOS (Esquerda) e PREVIEW (Direita) */
+        .form-content-grid {
+            display: flex;
+            justify-content: space-between; 
+            gap: 30px; 
+            margin-bottom: 30px;
+            text-align: left;
+            flex-direction: row; 
+            width: 100%;
+        }
+        
+        .form-fields {
+            flex: 1; 
+            min-width: 350px; 
+        }
+        
+        /* PAINEL LATERAL (PREVIEW) */
+        #preview-panel {
+            flex: 1; 
+            min-width: 350px; 
+            padding: 20px;
+            background: var(--input-bg-color); 
+            border-radius: 25px; 
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        #preview-panel h3 {
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        /* Área de Foto de Perfil */
+        .profile-area {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 15px;
+        }
+        
+        #profile-image-preview {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #888;
+            margin-right: 15px;
+            object-fit: cover;
+            border: 2px solid white;
+            cursor: pointer; 
+        }
+
+        /* Oculta o input de arquivo e o label de forma eficiente */
+        #profile-file-input {
+            display: none;
+        }
+        .file-upload-label {
+            display: none; 
+        }
+
+        /* Área de Mensagem de WhatsApp */
+        #whatsapp-message {
+            height: 150px;
+            text-align: left;
+            white-space: pre-wrap; 
+            font-family: monospace;
+            opacity: 0.5; 
+            transition: opacity 0.3s ease;
+        }
+        #whatsapp-message.ready {
+            opacity: 1; 
+            background-color: rgba(255, 255, 255, 0.1); 
+        }
+        
+        /* Informações do Cálculo (Dentro do Painel) */
+        .calc-info {
+            text-align: left;
+            margin: 10px 0;
+            font-size: 1.1em;
+            color: #fff;
+        }
+        .calc-info span {
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+
+        /* Botão Finalizar Reserva - Estado Ativado */
+        #finalizar-button.ready { 
+            opacity: 1; 
+            pointer-events: auto; 
+            background-color: #4CAF50; 
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.6); 
+        }
+        #finalizar-button:not(.ready) {
+            opacity: 0.5; 
+            pointer-events: none; 
+        }
+
+        /* Media Query para responsividade */
+        @media (max-width: 900px) {
+            #reservation-form {
+                max-width: 400px;
+            }
+            .form-content-grid {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .form-fields, #preview-panel {
+                min-width: unset;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="background-container" style="opacity: 0;"></div>
+    <div id="sun" class="" style="left: 461px; top: 234px; opacity: 0;"></div> 
+
+    <div class="login-container" id="login-container" style="box-shadow: rgba(0, 0, 0, 0.62) 0px 8px 56.3066px, rgba(255, 255, 255, 0.05) 0px 0px 0px 1px; opacity: 0; visibility: hidden;">
+        
+        <div class="title-chacara">
+            <span class="chacara">Chacára</span>
+            <span class="rosario">Rosári<span class="rose-o"></span></span>
+        </div>
+
+        <h1>Fazer Reserva</h1>
+        
+        <form class="login-form">
+            <div id="error-message" style="display: none;"></div>
+            
+            <input type="text" id="username" name="username" placeholder="Nome Completo (2 palavras)" required="">
+            
+            <button type="submit" id="login-button" style="display: none;">Entrar e Reservar</button>
+        </form>
+    </div>
+
+    <div id="loading-screen" class="visible" style="top: 410px; left: 796px; width: 400px; height: 248px; border-radius: 25px; transition: none; opacity: 0; visibility: hidden;">
+        <div class="loading-content" style="opacity: 1;"><p style="font-size: 24px; font-weight: bold;">Pronto!</p></div>
+    </div>
+
+    <div id="reservation-form" style="display: block; transition: opacity 0.5s, transform 0.5s; opacity: 1;">
+        <h2>Detalhes da Reserva</h2>
+        
+        <div class="form-content-grid">
+            
+            <div class="form-fields">
+                <input type="date" id="data-entrada" required="" placeholder="Data de Entrada" min="2025-10-31">
+                <input type="date" id="data-saida" required="" placeholder="Data de Saída">
+                <input type="time" id="horario-entrada" required="" placeholder="Horário de Entrada">
+                <input type="time" id="horario-saida" required="" placeholder="Horário de Saída">
+                
+                <p class="calc-info">Diárias Calculadas: <span id="diarias-result">0</span></p>
+                <p class="calc-info">Total Estimado: R$ <span id="total-result">0,00</span></p>
+            </div>
+            
+            <div id="preview-panel">
+                <h3>Pré-visualização do Contato</h3>
+                
+                <div class="profile-area">
+                    <img id="profile-image-preview" src="file:///C:/Users/santo/curseforge/minecraft/Instances/HardcoreButHarder/config/index.html" alt="Perfil">
+                    <div style="text-align: left; flex-grow: 1;">
+                        <p style="font-size: 1.1em; font-weight: bold;">Cliente: <span id="client-name-result">eduardo santos</span></p>
+                        <input type="file" id="profile-file-input" accept="image/*">
+                        <label for="profile-file-input" class="file-upload-label">Escolher Foto (Opcional)</label>
+                    </div>
+                </div>
+
+                <textarea id="whatsapp-message" rows="8" placeholder="Preencha todos os campos para gerar a mensagem de WhatsApp."></textarea>
+                
+            </div>
+            
+        </div>
+        
+        <button id="finalizar-button" onclick="finalizeReservation()">
+            Finalizar Reserva e Contato (WhatsApp)
+        </button>
+    </div>
+
+    <script>
+        // --- 1. DEFINIÇÃO DE VARIÁVEIS E CONSTANTES GLOBAIS ---
+        
+        // Elementos DOM principais
+        const root = document.documentElement;
+        const sun = document.getElementById('sun');
+        const loginContainer = document.getElementById('login-container');
+        const usernameInput = document.getElementById('username');
+        const loginButton = document.getElementById('login-button');
+        const errorMessage = document.getElementById('error-message');
+        const loadingScreen = document.getElementById('loading-screen');
+        const reservationForm = document.getElementById('reservation-form');
+        const loadingContent = document.querySelector('#loading-screen .loading-content');
+        const finalizarButton = document.getElementById('finalizar-button');
+        const roseO = document.querySelector('.rose-o');
+        
+        // Elementos DOM da Reserva
+        const dataEntradaInput = document.getElementById('data-entrada');
+        const dataSaidaInput = document.getElementById('data-saida');
+        const horarioEntradaInput = document.getElementById('horario-entrada');
+        const horarioSaidaInput = document.getElementById('horario-saida');
+        const diariasResult = document.getElementById('diarias-result');
+        const totalResult = document.getElementById('total-result');
+        const clientNameResult = document.getElementById('client-name-result');
+        const whatsappMessageTextarea = document.getElementById('whatsapp-message');
+        
+        // Elementos DOM do Perfil
+        const profileFileInput = document.getElementById('profile-file-input');
+        const profileImagePreview = document.getElementById('profile-image-preview');
+        
+        // Constantes de Negócio
+        const DIARIA_PRECO = 400; 
+        const MOUNTAIN_LINE = window.innerHeight * 0.7; 
+        const WHATSAPP_NUMBER = '5512988922302'; 
+        
+        // Variáveis de Estado
+        let userName = ''; 
+        let currentDiarias = 0;
+        let currentTotal = 0.00;
+        let baseWhatsappMessage = ''; 
+        
+        // --- 2. FUNÇÕES DE UTILITY DE DATA/HORA E VALIDAÇÃO ---
+        
+        function getTodayDateString() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0'); 
+            const day = String(today.getDate()).padStart(2, '0'); 
+            return `${year}-${month}-${day}`;
+        }
+        
+        function setDefaultTime(input, defaultTime) {
+            if (!input.value) {
+                input.value = defaultTime;
+                calculateDiarias(); 
+            }
+        }
+        
+        function setupDateAndTimeInputs() {
+            const todayString = getTodayDateString();
+            
+            dataEntradaInput.min = todayString;
+            
+            [dataEntradaInput, dataSaidaInput, horarioEntradaInput, horarioSaidaInput].forEach(input => {
+                input.addEventListener('change', calculateDiarias);
+            });
+            
+            horarioEntradaInput.addEventListener('focus', () => setDefaultTime(horarioEntradaInput, '09:00'));
+            horarioSaidaInput.addEventListener('focus', () => setDefaultTime(horarioSaidaInput, '22:00'));
+            
+            dataEntradaInput.addEventListener('change', () => {
+                dataSaidaInput.min = dataEntradaInput.value || todayString;
+                if (dataSaidaInput.value && dataSaidaInput.value < dataEntradaInput.value) {
+                    dataSaidaInput.value = '';
+                }
+            });
+            
+            profileFileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    profileImagePreview.src = URL.createObjectURL(file);
+                    profileImagePreview.style.backgroundColor = 'transparent'; 
+                }
+            });
+
+            profileImagePreview.addEventListener('click', () => {
+                profileFileInput.click();
+            });
+
+            whatsappMessageTextarea.addEventListener('input', () => {
+                // Mantém a flexibilidade do usuário para editar
+            });
+        }
+        
+        // --- 3. LÓGICA DE TRANSIÇÃO (LOGIN E CARREGAMENTO) ---
+        
+        loginButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            errorMessage.style.display = 'none';
+
+            const nameValue = usernameInput.value.trim();
+            if (nameValue.split(/\s+/).length < 2) {
+                errorMessage.textContent = 'Erro: Por favor, insira nome e sobrenome.';
+                errorMessage.style.display = 'block';
+                return;
+            }
+            
+            userName = nameValue; 
+            clientNameResult.textContent = userName; 
+            startLoadingAnimation(loginContainer, reservationForm);
+        });
+
+        function startLoadingAnimation(fromElement, toElement) {
+            const rect = fromElement.getBoundingClientRect();
+            
+            loadingScreen.style.top = `${rect.top + rect.height / 2}px`;
+            loadingScreen.style.left = `${rect.left + rect.width / 2}px`;
+            loadingScreen.style.width = `${rect.width}px`;
+            loadingScreen.style.height = `${rect.height}px`;
+            loadingScreen.style.borderRadius = '25px';
+            loadingContent.style.opacity = '0'; 
+            
+            loginButton.style.display = 'none'; 
+            loadingScreen.classList.add('visible'); 
+
+            setTimeout(() => {
+                loadingContent.style.opacity = '1';
+                fromElement.style.opacity = '0';
+                fromElement.style.visibility = 'hidden';
+                
+                sun.style.opacity = '0';
+                document.querySelector('.background-container').style.opacity = '0';
+            }, 200);
+
+            setTimeout(() => {
+                loadingContent.innerHTML = '<p style="font-size: 24px; font-weight: bold;">Pronto!</p>';
+
+                setTimeout(() => {
+                    loadingScreen.style.transition = 'none'; 
+                    loadingScreen.style.opacity = '0';
+                    loadingScreen.style.visibility = 'hidden';
+                    
+                    toElement.style.display = 'block';
+                    setupDateAndTimeInputs(); 
+                    
+                    setTimeout(() => {
+                        toElement.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        toElement.style.opacity = '1';
+                    }, 50);
+
+                }, 500); 
+                
+            }, 3000); 
+        }
+
+        // --- 4. LÓGICA DE CÁLCULO E GERAÇÃO DA MENSAGEM ---
+        
+        function generateBaseMessage(dataE, dataS, horaE, horaS) {
+            return `Olá! Meu nome é ${userName} e gostaria de finalizar a reserva na Chacára Rosário com os seguintes detalhes:
+
+*Detalhes da Reserva:*
+  - Data de Check-in: ${dataE} (${horaE}h)
+  - Data de Check-out: ${dataS} (${horaS}h)
+  - Diárias Calculadas: ${currentDiarias}
+  - Total Estimado: R$ ${currentTotal.toFixed(2).replace('.', ',')}
+
+Aguardando confirmação e próximos passos. Obrigado!`;
+        }
+
+        function calculateDiarias() {
+            const dataEntrada = dataEntradaInput.value;
+            const dataSaida = dataSaidaInput.value;
+            const horarioEntrada = horarioEntradaInput.value;
+            const horarioSaida = horarioSaidaInput.value;
+
+            currentDiarias = 0;
+            currentTotal = 0.00;
+            diariasResult.textContent = '0';
+            totalResult.textContent = '0,00';
+            finalizarButton.classList.remove('ready');
+            whatsappMessageTextarea.classList.remove('ready');
+            whatsappMessageTextarea.placeholder = "Preencha todos os campos para gerar a mensagem de WhatsApp.";
+            
+            if (!dataEntrada || !dataSaida || !horarioEntrada || !horarioSaida) {
+                whatsappMessageTextarea.value = '';
+                return;
+            }
+
+            const dtEntrada = new Date(`${dataEntrada}T${horarioEntrada}:00`);
+            const dtSaida = new Date(`${dataSaida}T${horarioSaida}:00`);
+            
+            if (dtSaida.getTime() <= dtEntrada.getTime()) {
+                diariasResult.textContent = 'ERRO';
+                totalResult.textContent = '0,00';
+                whatsappMessageTextarea.value = 'ERRO: A data/hora de Saída não pode ser anterior ou igual à de Entrada.';
+                return;
+            }
+
+            const startDate = new Date(dtEntrada.toDateString());
+            const endDate = new Date(dtSaida.toDateString());
+            
+            const diffDaysMs = Math.abs(endDate.getTime() - startDate.getTime());
+            let diffNights = Math.round(diffDaysMs / (1000 * 60 * 60 * 24));
+            let diarias = 0;
+
+            if (diffNights === 0) {
+                diarias = 1;
+            } else {
+                diarias = diffNights; 
+                const entradaSec = dtEntrada.getHours() * 3600 + dtEntrada.getMinutes() * 60;
+                const saidaSec = dtSaida.getHours() * 3600 + dtSaida.getMinutes() * 60;
+                
+                if (saidaSec > entradaSec) {
+                     diarias += 1;
+                }
+            }
+
+            currentDiarias = diarias;
+            currentTotal = diarias * DIARIA_PRECO;
+            
+            diariasResult.textContent = currentDiarias;
+            totalResult.textContent = currentTotal.toFixed(2).replace('.', ',');
+            finalizarButton.classList.add('ready');
+            whatsappMessageTextarea.classList.add('ready');
+            
+            const newMessage = generateBaseMessage(dataEntrada, dataSaida, horarioEntrada, horarioSaida);
+
+            if (whatsappMessageTextarea.value === baseWhatsappMessage || whatsappMessageTextarea.value === '' || whatsappMessageTextarea.value.startsWith('ERRO')) {
+                whatsappMessageTextarea.value = newMessage;
+            } 
+            
+            baseWhatsappMessage = newMessage; 
+        }
+        
+        // --- 5. LÓGICA DE FINALIZAÇÃO (WHATSAPP) ---
+        
+        function finalizeReservation() {
+            if (currentDiarias === 0 || !finalizarButton.classList.contains('ready')) return; 
+
+            const finalMsg = whatsappMessageTextarea.value; 
+
+            const encodedMsg = encodeURIComponent(finalMsg);
+            
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMsg}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // --- 6. LÓGICA DE ANIMAÇÃO DE FUNDO (SOL E FOLHAS) ---
+        
+        let isDragging = false;
+        let startX, startY, initialLeft, initialTop;
+
+        sun.addEventListener('mousedown', (e) => {
+            if (loginContainer.style.opacity === '0' && reservationForm.style.display !== 'none') return; 
+            isDragging = true;
+            sun.classList.add('dragging');
+            startX = e.clientX;
+            startY = e.clientY;
+            initialLeft = sun.offsetLeft;
+            initialTop = sun.offsetTop;
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+
+            let newLeft = initialLeft + (e.clientX - startX);
+            let newTop = initialTop + (e.clientY - startY);
+
+            newLeft = Math.max(0, Math.min(window.innerWidth - sun.offsetWidth, newLeft));
+            newTop = Math.max(0, Math.min(MOUNTAIN_LINE - sun.offsetHeight / 2, newTop));
+
+            sun.style.left = `${newLeft}px`;
+            sun.style.top = `${newTop}px`;
+
+            updateLighting(newTop);
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            sun.classList.remove('dragging');
+        });
+
+        function updateLighting(sunY) {
+            let lightProgress = 1 - (sunY / MOUNTAIN_LINE); 
+            lightProgress = Math.max(0, Math.min(1, lightProgress)); 
+
+            const newBrightness = 0.2 + (0.8 * lightProgress); 
+            const newContrast = 0.7 + (0.3 * lightProgress); 
+            const newSkyGradientPercent = lightProgress * 100;
+            
+            const shadowBaseOpacity = 0.5;
+            const shadowDarknessFactor = 1 - lightProgress; 
+            const shadowOpacity = shadowBaseOpacity + (0.3 * shadowDarknessFactor); 
+            const shadowBaseSpread = 40;
+            const shadowSpread = shadowBaseSpread + (40 * shadowDarknessFactor); 
+
+            root.style.setProperty('--current-brightness', newBrightness.toFixed(2));
+            root.style.setProperty('--current-contrast', newContrast.toFixed(2));
+            root.style.setProperty('--current-sky-gradient-percent', `${newSkyGradientPercent.toFixed(0)}%`);
+
+            document.querySelector('.login-container').style.boxShadow = 
+                `0 8px ${shadowSpread}px rgba(0, 0, 0, ${shadowOpacity.toFixed(2)}), 
+                 0 0 0 1px rgba(255, 255, 255, 0.05)`;
+        }
+
+        function createFallingLeaf() {
+            if (loginContainer.style.opacity === '0') return; 
+
+            const leaf = document.createElement('div');
+            leaf.classList.add('falling-leaf');
+            
+            const roseRect = roseO.getBoundingClientRect();
+            const startX = roseRect.left + roseRect.width / 2 + (Math.random() * 20 - 10);
+            const startY = roseRect.top + roseRect.height / 2 + (Math.random() * 10 - 5);
+            
+            leaf.style.left = `${startX}px`;
+            leaf.style.top = `${startY}px`;
+
+            const xOffset = (Math.random() - 0.5) * 80;
+            const yOffset = (Math.random() * 30);
+            const rotation = (Math.random() - 0.5) * 180;
+
+            leaf.style.setProperty('--leaf-x-offset', `${xOffset}px`);
+            leaf.style.setProperty('--leaf-y-offset', `${yOffset}px`);
+            leaf.style.setProperty('--leaf-rotate', `${rotation}deg`);
+
+            document.body.appendChild(leaf);
+
+            leaf.addEventListener('animationend', () => {
+                leaf.remove();
+            });
+        }
+
+        // --- 7. INICIALIZAÇÃO E LOOP DE ANIMAÇÃO ---
+        
+        setInterval(createFallingLeaf, 500); 
+        
+        updateLighting(sun.offsetTop);
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            setupDateAndTimeInputs(); 
+        });
+    </script>
+
+</body></html>
